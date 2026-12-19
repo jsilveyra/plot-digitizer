@@ -29,8 +29,10 @@ sequence following the measurement history.
 **Online:** Open https://jsilveyra.github.io/plot-digitizer/. The application
 is served through GitHub Pages, but all image processing takes place in your
 browser, and figures are never uploaded. A network connection is needed only
-to load the app. In Firefox and Safari, where a web page cannot open a save
-dialog, each save or export may download a new file.
+to load the app. The online version counts page visits with
+[GoatCounter](https://www.goatcounter.com/), without cookies or stored personal
+data; the downloaded version does not. In Firefox and Safari, where a web page
+cannot open a save dialog, each save or export may download a new file.
 
 **On your computer:** Download `PlotDigitizer-1.2.0.zip` from the
 [latest release](https://github.com/jsilveyra/plot-digitizer/releases/latest)

@@ -39,6 +39,13 @@ jobs:
           test -f web/vendor/pyodide/pyodide.asm.wasm
           grep -q "const USE_VENDORED = true;" web/js/config.js
 
+      # Only when the repository variable GOATCOUNTER_CODE is set.
+      - name: Add the visit counter
+        if: ${{ vars.GOATCOUNTER_CODE != '' }}
+        env:
+          GOATCOUNTER_CODE: ${{ vars.GOATCOUNTER_CODE }}
+        run: python tools/add_visit_counter.py "$GOATCOUNTER_CODE"
+
       - uses: actions/configure-pages@v5
 
       - uses: actions/upload-pages-artifact@v3
