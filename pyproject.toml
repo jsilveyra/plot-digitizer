@@ -1,0 +1,43 @@
+[project]
+name = "plot-digitizer"
+version = "1.2.0"
+description = "Extract numerical data from images of plots, including multivalued curves such as closed hysteresis loops. Runs in the browser or from the command line."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { file = "LICENSE.txt" }
+authors = [
+    { name = "Josefina María Silveyra" },
+    { name = "Juan Manuel Conde Garrido" },
+]
+
+# numpy alone. The browser build runs in Pyodide, where every extra wheel is a
+# download the user waits through, so the cores were deliberately written
+# against numpy only (see connected_components.py and detect_circles.py, which
+# replaced scipy.ndimage.label and scipy.signal.convolve2d).
+dependencies = ["numpy>=1.24"]
+
+[project.optional-dependencies]
+# Decoding images from disk for the CLI. The browser needs it for nothing: it
+# decodes images itself and hands Python the raw pixels. Legacy MATLAB .pdig
+# projects need no extra either, being read by plot_digitizer/matfile.py.
+io = ["pillow>=9.0"]
+# Preview rendering in the CLI (--plot).
+viz = ["matplotlib>=3.6"]
+# Test suite. pillow writes the synthetic figure; scikit-image backs one
+# skeleton cross-check; scipy is the independent reference the MAT-file reader
+# is checked against, and is not used by the package itself.
+test = ["pytest>=7", "scipy>=1.10", "pillow>=9.0", "scikit-image>=0.20"]
+
+[project.scripts]
+plot-digitizer = "plot_digitizer.cli:main"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["plot_digitizer"]

@@ -1,0 +1,45 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+build/
+dist/
+
+# Dev-only: Playwright, used by the browser smoke test
+node_modules/
+package-lock.json
+test-results/
+
+# web/py/plot_digitizer.zip is a build artifact but IS committed on purpose:
+# a copy of this folder must be runnable by someone with no Python, and
+# tools/serve.ps1 can only rebuild it when an interpreter is available.
+
+# Vendored Pyodide runtime, ~16 MB of binaries. Not versioned; both
+# `python tools/vendor_pyodide.py` and `tools/make_dist.py` fetch it.
+# The app needs it to run offline, so a handed-over bundle always ships a copy.
+web/vendor/
+
+# Scratch logs from launcher/server testing
+*.log
+*.err
+
+# Windows shortcuts store an absolute target, so one made on this machine is
+# wrong on the next. Nothing here creates them; this only keeps a stray one
+# from being committed.
+*.lnk
+
+# Editor settings. The one setting here is for building the manuscript, which
+# is not part of the tool.
+.vscode/
+
+# Netlify CLI state (the linked site id). Machine-local.
+.netlify/
+
+# The release archive, copied into web/ so the hosted app can offer it as a
+# download. tools/make_dist.py writes the original under dist/.
+web/PlotDigitizer-*.zip
+
+# The manuscript, its figures and their data. It lives beside the tool for
+# convenience and is not part of it.
+MST paper/

@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plot Digitizer</title>
+<link rel="icon" type="image/png" href="./assets/favicon.png">
+<link rel="stylesheet" href="./css/app.css">
+</head>
+<body>
+
+<header class="topbar">
+  <img class="brand-mark" src="./assets/logo_pd.png" alt="">
+  <div class="brandblock">
+    <div class="brand">
+      <span class="brand-name">Plot&nbsp;Digitizer</span>
+      <span class="project-name" id="projectName" title="Current project">Untitled</span>
+    </div>
+    <nav class="menu menubar">
+      <div class="menu-item">
+        <button type="button" class="menu-btn" id="projectMenuBtn" aria-haspopup="true" aria-expanded="false">Project ▾</button>
+        <div class="menu-drop" id="projectMenu" role="menu" hidden>
+          <button type="button" data-action="project-new">New</button>
+          <button type="button" data-action="project-open">Open…</button>
+          <button type="button" data-action="project-save">Save</button>
+          <button type="button" data-action="project-saveas">Save As…</button>
+          <hr>
+          <button type="button" data-action="export-csv">Export data…</button>
+        </div>
+      </div>
+      <div class="menu-item">
+        <button type="button" class="menu-btn" id="helpMenuBtn" aria-haspopup="true" aria-expanded="false">Help ▾</button>
+        <div class="menu-drop" id="helpMenu" role="menu" hidden>
+          <button type="button" data-action="guide">User guide…</button>
+          <button type="button" data-action="license">License…</button>
+          <hr>
+          <button type="button" data-action="about">About…</button>
+        </div>
+      </div>
+    </nav>
+  </div>
+  <div class="spacer"></div>
+  <div class="runtime" id="runtimeBadge" title="Python runtime status"
+       aria-live="polite" aria-atomic="true">starting…</div>
+</header>
+
+<main class="layout">
+
+  <!-- ------------------------------------------------------- left panel -->
+  <aside class="panel">
+
+    <section class="card">
+      <h2>1 · Image</h2>
+      <button type="button" class="btn primary" id="loadImageBtn">Load image…</button>
+      <input type="file" id="imageInput" accept="image/png,image/jpeg,image/bmp,image/gif,image/webp" hidden>
+      <p class="hint" id="imageName">No image loaded.</p>
+    </section>
+
+    <section class="card">
+      <h2>2 · Calibrate axes</h2>
+      <label class="row">
+        <span title="Choose the axis scale before calibration. On a log axis both of that axis's reference values must be positive.">Scale</span>
+        <select id="scaleSelect" title="Choose the axis scale before calibration.">
+          <option value="linear">Linear</option>
+          <option value="logx">Semi-log X</option>
+          <option value="logy">Semi-log Y</option>
+          <option value="loglog">Log-log</option>
+        </select>
+      </label>
+      <label class="row">
+        <span title="Use two points with known X and Y, or four points to calibrate each axis separately.">Reference points</span>
+        <select id="calibPointsSelect" title="Use two points with known X and Y, or four points to calibrate each axis separately.">
+          <option value="2">2 (X and Y each)</option>
+          <option value="4">4 (two per axis)</option>
+        </select>
+      </label>
+      <button type="button" class="btn" id="calibrateBtn" disabled>Calibrate axes…</button>
+      <p class="hint" id="calibHint">Load an image first.</p>
+    </section>
+
+    <section class="card">
+      <h2>3 · Curve color</h2>
+      <div class="row">
+        <span>Color</span>
+        <span class="swatch" id="colorSwatch" title="Current target color"></span>
+        <button type="button" class="btn small" id="pickColorBtn" disabled>Pick…</button>
+      </div>
+      <label class="row">
+        <span title="How close a pixel's color has to be to count as the curve. Raise it for a faint curve, lower it if gridlines leak in.">Tolerance</span>
+        <input type="number" id="toleranceInput" min="0.02" max="0.95" step="0.01" value="0.25">
+      </label>
+      <p class="hint" id="colorHint">Auto-detected on extract if not picked.</p>
+    </section>
+
+    <section class="card">
+      <h2>4 · Extract</h2>
+      <label class="row">
+        <span title="Choose a line or discrete markers. Set from the figure once you calibrate, and yours to change.">Type</span>
+        <select id="typeSelect" title="Choose a line or discrete markers.">
+          <option value="line">Line</option>
+          <option value="markers">Markers</option>
+        </select>
+      </label>
+      <p class="hint" id="typeHint" hidden></p>
+      <label class="row">
+        <span title="Sets the topology and order of the extracted curve. Choose it before you extract.">Mode</span>
+        <select id="curveModeSelect" title="Sets the topology and order of the extracted curve.">
+          <option value="monovalued" selected>Monovalued curve</option>
+          <option value="closed">Closed loop</option>
+          <option value="closed_initial">Closed loop + initial curve</option>
+          <option value="multivalued">Multivalued, non-closed</option>
+        </select>
+      </label>
+      <label class="row" id="nPointsRow">
+        <span title="How many points to return, spaced evenly along the curve rather than along x. Line mode only.">Number of points</span>
+        <input type="number" id="nPointsInput" min="4" max="5000" step="1" value="100"
+               title="Number of points returned at uniform arc-length intervals.">
+      </label>
+      <details class="advanced-options" id="advancedExtractOptions">
+        <summary>Advanced options</summary>
+        <div class="advanced-options-body">
+          <label class="row" id="methodRow">
+            <span>Method</span>
+            <select id="methodSelect"></select>
+          </label>
+          <label class="row" id="firstPointRow">
+            <span title="Sets which extracted point appears first.">First point</span>
+            <select id="firstPointSelect" title="Sets which extracted point appears first.">
+              <option value="auto">Auto (mode default)</option>
+              <option value="max_x">Max X</option>
+              <option value="max_x_max_y">Max X, then max Y</option>
+              <option value="min_x">Min X</option>
+              <option value="max_y">Max Y</option>
+              <option value="min_y">Min Y</option>
+              <option value="x0">Nearest X = 0</option>
+              <option value="y0">Nearest Y = 0</option>
+            </select>
+          </label>
+          <label class="row" id="dashGapRow">
+            <span title="How far the trace may reach across a gap, as a multiple of the gap it measured. Dashed curves only.">Dash gap</span>
+            <input type="number" id="dashGapInput" min="0.5" max="20" step="0.5" value="3"
+                   title="Maximum gap bridged between dashes.">
+          </label>
+          <label class="row check" id="splitMergedRow"
+                 title="Separates loop branches that merge into a wide stroke.">
+            <input type="checkbox" id="splitMergedInput" checked>
+            <span>Split merged branches</span>
+          </label>
+          <label class="row check" id="bridgeOccludedRow"
+                 title="Reconnects a curve hidden briefly by another curve, an axis, or a label.">
+            <input type="checkbox" id="bridgeOccludedInput" checked>
+            <span>Bridge covered crossings</span>
+          </label>
+          <div class="row split">
+            <button type="button" class="btn small" id="excludeBtn" aria-pressed="false" disabled
+                    title="Draw rectangles over areas to ignore, then extract again.">Exclude region…</button>
+            <button type="button" class="btn small" id="clearExcludeBtn" disabled>Clear exclusions</button>
+          </div>
+          <div class="row split">
+            <button type="button" class="btn small" id="markerTemplateBtn" aria-pressed="false" disabled
+                    title="Select one clear marker as the matching example.">Marker example…</button>
+            <button type="button" class="btn small" id="clearTemplateBtn" disabled>Clear example</button>
+          </div>
+        </div>
+      </details>
+      <button type="button" class="btn primary" id="extractBtn" disabled>Extract points</button>
+      <p class="hint" id="extractHint"></p>
+    </section>
+
+    <section class="card">
+      <h2>5 · Edit points</h2>
+      <div class="row split">
+        <button type="button" class="btn small" id="addPointBtn" disabled>Add point…</button>
+        <button type="button" class="btn small" id="removePointBtn" disabled>Remove (Del)</button>
+      </div>
+      <div class="row split">
+        <button type="button" class="btn small" id="undoBtn" disabled>Undo (Ctrl+Z)</button>
+        <button type="button" class="btn small" id="fitBtn" disabled>Fit view</button>
+      </div>
+      <label class="row check">
+        <input type="checkbox" id="insetToggle" checked>
+        <span>Zoom inset</span>
+      </label>
+      <p class="hint">Click a point to select it. Arrow keys walk along the curve;
+        hold Ctrl to move the point. Shift goes further, Del removes it.</p>
+    </section>
+
+    <section class="card">
+      <h2>6 · Export</h2>
+      <label class="row"><span>X label</span><input type="text" id="xlabelInput" value="X [units]"></label>
+      <label class="row"><span>Y label</span><input type="text" id="ylabelInput" value="Y [units]"></label>
+      <label class="row">
+        <span title="Controls the displayed and exported precision. The points themselves are always kept as measured, so this can be changed at any time.">Significant figures</span>
+        <select id="sigFigsSelect" title="Controls the displayed and exported precision."></select>
+      </label>
+      <label class="row">
+        <span title="Choose a text file or an Excel workbook.">Format</span>
+        <select id="exportFormatSelect" title="Choose text or Excel output.">
+          <option value="csv">Text (.csv)</option>
+          <option value="xlsx">Excel (.xlsx)</option>
+        </select>
+      </label>
+      <label class="row" id="colSepRow">
+        <span title="Character placed between text columns.">Column separator</span>
+        <select id="colSepSelect">
+          <option value=",">Comma&nbsp;&nbsp;,</option>
+          <option value=";">Semicolon&nbsp;&nbsp;;</option>
+          <option value="&#9;">Tab</option>
+          <option value=" ">Space</option>
+        </select>
+      </label>
+      <label class="row" id="decSepRow">
+        <span title="Decimal mark used in text output. The table above always shows a point, since that is what a cell is edited with.">Decimal mark</span>
+        <select id="decSepSelect">
+          <option value=".">Point&nbsp;&nbsp;1.5</option>
+          <option value=",">Comma&nbsp;&nbsp;1,5</option>
+        </select>
+      </label>
+      <button type="button" class="btn primary" id="exportBtn" disabled>Export CSV…</button>
+    </section>
+
+  </aside>
+
+  <div class="splitter" id="splitLeft" role="separator" aria-orientation="vertical" tabindex="0" title="Drag to resize (double-click to reset)"></div>
+
+  <!-- ----------------------------------------------------------- canvas -->
+  <section class="stage">
+    <div class="canvas-wrap">
+      <canvas id="canvas"></canvas>
+      <div class="empty" id="emptyHint">
+        <p><strong>Load a plot image to begin.</strong></p>
+        <p>PNG, JPEG, BMP, GIF or WebP. Nothing is uploaded: the whole tool runs inside this browser tab.</p>
+        <button type="button" class="btn primary" id="loadImageCenterBtn">Load image…</button>
+      </div>
+    </div>
+    <div class="modebar" id="modeBar" hidden>
+      <span id="modeText"></span>
+      <button type="button" class="btn small" id="modeCancel">Cancel (Esc)</button>
+    </div>
+  </section>
+
+  <div class="splitter" id="splitRight" role="separator" aria-orientation="vertical" tabindex="0" title="Drag to resize (double-click to reset)"></div>
+
+  <!-- ------------------------------------------------------ points table -->
+  <aside class="panel right">
+    <div class="card grow">
+      <h2>Points <span class="count" id="pointCount">0</span></h2>
+      <div class="table-wrap">
+        <table id="pointsTable">
+          <thead><tr><th>#</th><th id="thX">X</th><th id="thY">Y</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div class="row split">
+        <button type="button" class="btn small" id="reverseOrderBtn" disabled
+                title="Reverses the point sequence without moving any point.">Reverse order</button>
+      </div>
+      <p class="hint">Edit a cell to change a value, or the <strong>#</strong> to move a
+        point along the sequence. The arrow keys walk from here too.</p>
+    </div>
+  </aside>
+</main>
+
+<footer class="statusbar">
+  <span id="status" aria-live="polite" aria-atomic="true">Starting…</span>
+  <!-- Live cursor position. Its own element, not part of #status, so a message
+       and a reading can never overwrite one another. -->
+  <span id="cursorReadout" class="cursor-readout"></span>
+</footer>
+
+<!-- ------------------------------------------------------------- dialogs -->
+<dialog id="calibDialog">
+  <form method="dialog">
+    <h3>Reference point values</h3>
+    <p class="hint" id="calibDialogHint">Enter the data coordinates of the two points you clicked. They must differ in <strong>both</strong> axes.</p>
+    <div class="grid2" id="calibFields2">
+      <label>Point 1 · X<input type="number" id="c1x" step="any" required></label>
+      <label>Point 1 · Y<input type="number" id="c1y" step="any" required></label>
+      <label>Point 2 · X<input type="number" id="c2x" step="any" required></label>
+      <label>Point 2 · Y<input type="number" id="c2y" step="any" required></label>
+    </div>
+    <div class="grid2" id="calibFields4" hidden>
+      <label>Point 1 · X<input type="number" id="c4x1" step="any"></label>
+      <label>Point 2 · X<input type="number" id="c4x2" step="any"></label>
+      <label>Point 3 · Y<input type="number" id="c4y1" step="any"></label>
+      <label>Point 4 · Y<input type="number" id="c4y2" step="any"></label>
+    </div>
+    <p class="error" id="calibError" hidden></p>
+    <menu>
+      <button type="button" class="btn small" data-close="cancel">Cancel</button>
+      <button value="ok" id="calibOk" class="btn small primary">Apply</button>
+    </menu>
+  </form>
+</dialog>
+
+<dialog id="colorDialog">
+  <form method="dialog">
+    <h3>Detected colors</h3>
+    <p class="hint">Most likely curve color first. Click a swatch to use it.</p>
+    <div id="colorList" class="color-list"></div>
+    <menu>
+      <button value="cancel" class="btn small">Cancel</button>
+      <button value="image" class="btn small">Pick from image…</button>
+    </menu>
+  </form>
+</dialog>
+
+<dialog id="refPointDialog">
+  <form method="dialog">
+    <h3 id="refPointTitle">Reference point</h3>
+    <p class="hint">Its data coordinates. Correct these if you mistyped them, or
+       if you moved the marker to a different gridline.</p>
+    <div class="grid2">
+      <label id="refXField">X<input type="number" id="refX" step="any" required></label>
+      <label id="refYField">Y<input type="number" id="refY" step="any" required></label>
+    </div>
+    <p class="hint" id="refPointPx"></p>
+    <menu>
+      <button type="button" class="btn small" data-close="cancel">Cancel</button>
+      <button value="ok" class="btn small primary">Apply</button>
+    </menu>
+  </form>
+</dialog>
+
+<dialog id="aboutDialog" class="about">
+  <form method="dialog">
+    <img class="about-splash" src="./assets/PlotDigitizer_logo.png"
+         alt="Plot Digitizer">
+    <div class="about-body">
+      <p class="about-lead">
+        Extracts ordered numerical <em>(x,&nbsp;y)</em> data from lines and
+        markers in plot images, including open curves and closed loops.
+      </p>
+      <dl class="about-facts">
+        <dt>Version</dt><dd id="aboutVersion"></dd>
+        <dt>Runtime</dt><dd id="aboutRuntime"></dd>
+        <dt>Authors</dt>
+        <dd class="about-authors">
+          <span class="author">Josefina María Silveyra
+            <a href="mailto:jsilveyra@fi.uba.ar">jsilveyra@fi.uba.ar</a></span>
+          <span class="author">Juan Manuel Conde Garrido
+            <a href="mailto:jmcondegarrido@fi.uba.ar">jmcondegarrido@fi.uba.ar</a></span>
+          <span class="affil">University of Buenos Aires · CONICET, Argentina</span>
+        </dd>
+        <dt>License</dt>
+        <dd><a href="./LICENSE.txt" target="_blank" rel="noopener">MIT</a>,
+          with arc-length resampling after
+          <span title="John D'Errico, BSD 2-Clause">interparc</span> (BSD 2-Clause)</dd>
+        <dt>Privacy</dt><dd>Runs entirely in this browser. Your figure is never uploaded.</dd>
+      </dl>
+      <p class="about-copy">© 2026 Josefina María Silveyra and Juan Manuel Conde Garrido.</p>
+    </div>
+    <menu>
+      <button value="ok" class="btn small primary">Close</button>
+    </menu>
+  </form>
+</dialog>
+
+<script type="module" src="./js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,286 @@
+Plot Digitizer
+==============
+
+Plot Digitizer extracts numerical data from images of plots.
+
+This distribution contains:
+
+1. original Plot Digitizer code licensed under the MIT License;
+2. one derivative file licensed under the BSD 2-Clause License; and
+3. an unmodified bundled runtime and dependencies distributed under their
+   respective licenses.
+
+The applicable terms and notices are set out below.
+
+===============================================================================
+1. ORIGINAL CODE: MIT LICENSE
+===============================================================================
+
+The MIT License applies to all original Plot Digitizer code, except for
+`plot_digitizer/resample.py`, which is covered in Section 2.
+
+Contained in this distribution:
+
+    web/                                  browser application
+      index.html, css/app.css             page and styling
+      help.html                           user guide
+      js/main.js                          panel wiring, project menu, points table
+      js/viewport.js                      canvas, overlays, pan/zoom, zoom inset
+      js/calib.js                         pixel-to-data maps (JavaScript mirror)
+      js/state.js                         session state, undo, point editing
+      js/project.js                       project format, delimited export, pickers
+      js/xlsx.js                          minimal XLSX writer
+      js/localfs.js                       saving through the launcher's file dialog
+      js/bridge.js, js/worker.js          Pyodide worker RPC
+      js/config.js                        runtime version and URLs
+
+    web/py/plot_digitizer.zip             image-processing code (Python), the
+                                          modules the browser loads
+      web_api.py                          JSON bridge to the browser
+      calibration.py                      pixel-to-data affine maps
+      color_mask.py                       color-distance masking
+      connected_components.py             toolbox-free 8-connected labeling
+      axes_frame.py                       plot-box detection
+      curve_type.py                       line or marker classification
+      dash_bridge.py                      rejoining a dashed stroke
+      detect_circles.py                   Hough circle vote and contour support
+      detect_markers.py                   marker-mode orchestrator
+      dominant_color.py                   curve color within a selected example
+      find_curve_colors.py                automatic curve-color detection
+      first_point.py                      start of the exported sequence
+      initial_branch.py                   separation of a loop's initial curve
+      junction_pairing.py                 continuation through crossings
+      matfile.py                          toolbox-free MAT-file reader
+      morphology.py                       binary dilation, filling of pinholes
+      occlusion_bridge.py                 reconnection across an occlusion
+      plot_roi.py                         working-region selection
+      skeletonize.py                      Zhang-Suen thinning, staircase corners
+      split_branches.py                   separation of fused branches
+      template_match.py                   Lewis normalized cross-correlation
+      tip_reach.py                        extension of traces to ink endpoints
+      trace_curve.py                      line-mode orchestrator
+      trace_skeleton_path.py              skeleton-to-ordered-polyline conversion
+      _matlab.py                          MATLAB rounding and scaling semantics
+      __init__.py                         package public interface
+
+    PlotDigitizer.cmd, PlotDigitizer.exe  Windows launchers
+    tools/serve.py, tools/serve.ps1       the local server that hands the app
+                                          to the browser
+    tools/file_dialog.ps1                 the desktop save dialog lent to a
+                                          browser that has none
+
+Part of Plot Digitizer under the same license, and not contained in this
+distribution:
+
+    plot_digitizer/cli.py, io_utils.py    command-line entry point and its
+                                          project and CSV helpers
+    tests/, parity/                       test suite and reference data
+    tools/                                build scripts and launcher.cs
+
+Copyright (c) 2026 Josefina María Silveyra and Juan Manuel Conde Garrido
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+===============================================================================
+2. DERIVATIVE CODE: BSD 2-CLAUSE LICENSE
+===============================================================================
+
+The following file is a Python reimplementation of the linear branch of
+`interparc`, which performs piecewise-linear interpolation of a polyline with
+respect to cumulative chord length:
+
+    plot_digitizer/resample.py
+
+No third-party source file is included. Because this file is treated as a
+derivative work of `interparc`, the original license terms are reproduced
+below and apply to it.
+
+Original work copyright (c) 2012, John D'Errico
+All rights reserved.
+
+Original source:
+    MATLAB File Exchange, "interparc"
+    https://www.mathworks.com/matlabcentral/fileexchange/34874-interparc
+
+Plot Digitizer is not affiliated with or endorsed by the author of
+`interparc`.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are met:
+
+1. Redistributions of source code must retain the above copyright notice,
+   this list of conditions and the following disclaimer.
+
+2. Redistributions in binary form must reproduce the above copyright notice,
+   this list of conditions and the following disclaimer in the documentation
+   and/or other materials provided with the distribution.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
+ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE
+LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR
+CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF
+SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS
+INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN
+CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
+ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
+POSSIBILITY OF SUCH DAMAGE.
+
+===============================================================================
+3. BUNDLED THIRD-PARTY RUNTIME
+===============================================================================
+
+To support offline operation, the distribution includes an unmodified
+Python-in-the-browser runtime under:
+
+    web/vendor/pyodide/
+
+These components are not part of the original code covered by the MIT License
+in Section 1. They remain subject to their own licenses, including:
+
+    Pyodide                         Mozilla Public License 2.0
+    NumPy                           BSD 3-Clause License
+
+The complete license texts and source-availability information for the exact
+bundled versions are provided in:
+
+    web/vendor/pyodide/THIRD-PARTY-LICENSES.txt
+
+Project websites:
+
+    https://pyodide.org/
+    https://numpy.org/
+
+A copy of the application built without the bundled runtime downloads it from
+a content delivery network instead. This section then describes nothing
+distributed with that copy, and the downloaded components remain subject to
+their own licenses.
+
+===============================================================================
+4. ALGORITHM REFERENCES
+===============================================================================
+
+The original code implements published algorithms. No source code from the
+publications listed below is included, except for the derivative work described
+in Section 2.
+
+`skeletonize.py`
+
+T. Y. Zhang and C. Y. Suen, "A fast parallel algorithm for thinning digital
+patterns," Communications of the ACM, vol. 27, no. 3, pp. 236-239, 1984.
+https://doi.org/10.1145/357994.358023
+
+H. E. Lu and P. S. P. Wang, "A comment on 'A fast parallel algorithm for
+thinning digital patterns'," Communications of the ACM, vol. 29, no. 3,
+pp. 239-242, 1986. https://doi.org/10.1145/5666.5670
+
+The implemented neighbor-count bound is the Lu-Wang condition
+3 <= B(P1) <= 6 rather than the original Zhang-Suen condition
+2 <= B(P1) <= 6.
+
+`detect_circles.py`
+
+R. O. Duda and P. E. Hart, "Use of the Hough transformation to detect lines
+and curves in pictures," Communications of the ACM, vol. 15, no. 1,
+pp. 11-15, 1972. https://doi.org/10.1145/361237.361242
+
+Section 5 generalizes the line detector to circles. The contour-support
+verification step is original to Plot Digitizer.
+
+`dash_bridge.py`
+
+G. Noris, A. Hornung, R. W. Sumner, M. Simmons, and M. Gross,
+"Topology-driven vectorization of clean line drawings," ACM Transactions on
+Graphics, vol. 32, no. 1, art. 4, 2013. https://doi.org/10.1145/2421636.2421640
+
+Dash fragments are rejoined by the gap-closing criterion described there:
+endpoints that are mutually nearest and roughly collinear. Bridging a gap
+filled by a covering curve rather than by background, which may reach further
+because the covering ink is itself evidence of continuation, is original to
+Plot Digitizer.
+
+`trace_skeleton_path.py`
+
+Y. Kato and M. Yasuhara, "Recovery of drawing order from single-stroke
+handwriting images," IEEE Transactions on Pattern Analysis and Machine
+Intelligence, vol. 22, no. 9, pp. 938-949, 2000.
+https://doi.org/10.1109/34.877517
+
+J. Edmonds and E. L. Johnson, "Matching, Euler tours and the Chinese postman,"
+Mathematical Programming, vol. 5, no. 1, pp. 88-124, 1973.
+https://doi.org/10.1007/BF01580113
+
+Point order is recovered as an Eulerian traversal of the centerline graph. A
+skeleton graph rarely has the degree parity such a traversal requires, so the
+shortest segments joining odd-degree vertices are duplicated first, which is
+the route inspection (Chinese postman) repair.
+
+`junction_pairing.py`
+
+P. Parent and S. W. Zucker, "Trace inference, curvature consistency, and curve
+detection," IEEE Transactions on Pattern Analysis and Machine Intelligence,
+vol. 11, no. 8, pp. 823-839, 1989. https://doi.org/10.1109/34.31445
+
+At a self-crossing the continuation that best preserves the incoming direction
+is taken, which is the good-continuation principle applied there. Where two
+strokes run together before they part, the branches that continue each other are
+the ones a single smooth arc fits.
+
+`detect_markers.py`
+
+T. K. Dey and P. Kumar, "A simple provable algorithm for curve reconstruction,"
+Proceedings of the Tenth Annual ACM-SIAM Symposium on Discrete Algorithms,
+pp. 893-894, 1999. https://doi.org/10.1145/314500.315073
+
+Markers carry no connectivity, so their order is inferred from geometry, as in
+curve reconstruction from unorganized points. The path is grown from both ends
+by nearest neighbor; the crust and NN-crust constructions themselves are not
+used. Marker detection is by normalized cross-correlation (`template_match.py`)
+with a circular Hough vote (`detect_circles.py`) recovering heavily overlapped
+round markers that correlation alone misses.
+
+J. C. Crocker and D. G. Grier, "Methods of digital video microscopy for
+colloidal studies," Journal of Colloid and Interface Science, vol. 179, no. 1,
+pp. 298-310, 1996. https://doi.org/10.1006/jcis.1996.0217
+
+C. E. Willert and M. Gharib, "Digital particle image velocimetry,"
+Experiments in Fluids, vol. 10, no. 4, pp. 181-193, 1991.
+https://doi.org/10.1007/BF00190388
+
+A marker standing on its own is placed at the weighted centroid of its ink, as
+in particle tracking, with each pixel weighted by the fraction of it the marker
+covers. Any other marker is placed at its correlation peak, interpolated
+between pixels by a three-point parabola fit along each axis, as in particle
+image velocimetry. The alternative `centroid` method
+takes the unweighted centroid of each connected component and implements no
+published algorithm.
+
+`template_match.py`
+
+J. P. Lewis, "Fast Template Matching," Vision Interface, pp. 120-123, 1995.
+An expanded version, commonly titled "Fast Normalized Cross-Correlation," is
+available at:
+https://scribblethink.org/Work/nvisionInterface/nip.html
+
+No DOI is known to be registered for either version.
+
+`resample.py`
+
+John D'Errico, `interparc`, arc-length curve interpolation. See Section 2.

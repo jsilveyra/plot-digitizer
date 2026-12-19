@@ -1,0 +1,94 @@
+{
+  "format": "maganalyst-plot-digitizer",
+  "version": 3,
+  "calibration": {
+    "px": [
+      [
+        1,
+        3
+      ],
+      [
+        4,
+        3
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        1,
+        1
+      ]
+    ],
+    "data": [
+      [
+        0,
+        null
+      ],
+      [
+        20,
+        null
+      ],
+      [
+        null,
+        0.5
+      ],
+      [
+        null,
+        50
+      ]
+    ],
+    "log_x": false,
+    "log_y": true
+  },
+  "calibPoints": 4,
+  "logX": false,
+  "logY": true,
+  "targetColor": [
+    0.9,
+    0.2,
+    0.1
+  ],
+  "colorPicked": true,
+  "tolerance": 0.37,
+  "toleranceUserEdited": true,
+  "mode": "markers",
+  "curveMode": "multivalued",
+  "method": "centroid",
+  "nPoints": 250,
+  "dashGapFactor": 6.5,
+  "splitMerged": false,
+  "firstPoint": "x0",
+  "bridgeOccluded": false,
+  "excludeRegions": [
+    [
+      1,
+      2,
+      1,
+      2
+    ]
+  ],
+  "markerTemplate": [
+    1,
+    2,
+    1,
+    2
+  ],
+  "points": [
+    [
+      1.5,
+      2.25
+    ]
+  ],
+  "userEdited": true,
+  "xlabel": "H, applied [A/m]",
+  "ylabel": "B [T]",
+  "imageName": "figure.png",
+  "sigFigs": "full",
+  "exportFormat": "xlsx",
+  "colSep": ";",
+  "decSep": ",",
+  "image": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAQAAAADCAIAAAA7ljmRAAAAB3RJTUUH6gkIES4aWC7hywAAABBJREFUCJljYMAEJ+S40IUAEcUA8YQKMyEAAAAASUVORK5CYII=",
+  "width": 4,
+  "height": 3
+}

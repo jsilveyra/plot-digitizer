@@ -1,0 +1,19 @@
+# Runtime dependency of the cores: numpy only.
+# (No scipy, no networkx, no scikit-image, no OpenCV: the skeleton graph,
+#  connected components, Hough circles and MAT-file reading are all bespoke,
+#  both to guarantee bit-exact parity with the MATLAB tool and to keep the
+#  browser payload small.)
+numpy>=1.24
+
+# Optional (extra "io"): decoding images from disk for the CLI. The browser
+# build needs it for nothing, since it decodes images itself.
+pillow>=9.0
+
+# Optional (extra "viz"): CLI --plot preview.
+matplotlib>=3.6
+
+# Optional (extra "test"): scikit-image backs one skeleton cross-check, and
+# scipy is the independent reference the MAT-file reader is checked against.
+pytest>=7
+scikit-image>=0.20
+scipy>=1.10

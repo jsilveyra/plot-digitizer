@@ -1,0 +1,56 @@
+# Publishes the web app (web/) on GitHub Pages.
+# The Pyodide runtime is not kept in the repository, so it is downloaded here,
+# at the version pinned in web/js/config.js, before the site is uploaded.
+
+name: Publish web app
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Download the Pyodide runtime
+        run: python tools/vendor_pyodide.py
+
+      - name: Check the site is complete
+        run: |
+          test -f web/index.html
+          test -f web/py/plot_digitizer.zip
+          test -f web/vendor/pyodide/pyodide.mjs
+          test -f web/vendor/pyodide/pyodide.asm.wasm
+          grep -q "const USE_VENDORED = true;" web/js/config.js
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: web
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

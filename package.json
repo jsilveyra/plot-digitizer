@@ -1,0 +1,13 @@
+{
+  "name": "plot-digitizer",
+  "version": "1.2.0",
+  "description": "Browser build of Plot Digitizer. Node is only used by the tests; the app itself has no build step and no runtime JS dependencies.",
+  "private": true,
+  "license": "MIT",
+  "//type": "The app's JS is all ESM. This must stay \"module\": without it Node treats web/js/*.js as CommonJS and tests/test_calib_js_parity.py cannot import calib.js.",
+  "type": "module",
+  "//scripts": "None. The browser test runs as `.venv/Scripts/python.exe tests/browser/run.py` (see DEVELOPMENT.md); a script here would spell that `python`, which is a different interpreter and need not carry the test dependencies.",
+  "devDependencies": {
+    "playwright": "^1.62.1"
+  }
+}

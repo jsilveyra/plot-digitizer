@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plot Digitizer · User guide</title>
+<link rel="icon" type="image/png" href="./assets/favicon.png">
+<style>
+  :root {
+    --accent: #f15a29; --accent-dark: #d2461a; --canvas: #f4f2ef; --card: #fff;
+    --ink: #262739; --muted: #6d6a66; --border: #dad6d0;
+    --font: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 0 20px 64px; background: var(--canvas); color: var(--ink);
+    font-family: var(--font); font-size: 15px; line-height: 1.6;
+  }
+  .wrap { max-width: 760px; margin: 0 auto; }
+  header.hero {
+    display: flex; align-items: center; gap: 14px;
+    padding: 26px 0 18px; border-bottom: 1px solid var(--border); margin-bottom: 26px;
+  }
+  header.hero img { width: 52px; height: 52px; }
+  header.hero h1 { margin: 0; font-size: 22px; letter-spacing: 0.2px; }
+  header.hero p { margin: 2px 0 0; color: var(--muted); font-size: 13.5px; }
+  h2 {
+    margin: 32px 0 10px; font-size: 17px;
+    padding-bottom: 6px; border-bottom: 1px solid var(--border);
+  }
+  h3 { margin: 20px 0 6px; font-size: 14.5px; }
+  p, li { margin: 8px 0; }
+  ol, ul { padding-left: 22px; }
+  code, kbd {
+    font-family: Consolas, "SF Mono", Menlo, monospace; font-size: 0.9em;
+    background: #fff; border: 1px solid var(--border); border-radius: 4px; padding: 1px 5px;
+  }
+  kbd { box-shadow: 0 1px 0 var(--border); }
+  a { color: var(--accent-dark); }
+  a:hover { color: var(--accent); }
+  table { border-collapse: collapse; width: 100%; margin: 10px 0; font-size: 14px; }
+  th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; font-size: 12.5px; text-transform: uppercase; letter-spacing: 0.04em; }
+  .note {
+    background: var(--card); border: 1px solid var(--border);
+    border-left: 3px solid var(--accent); border-radius: 6px;
+    padding: 10px 14px; margin: 14px 0;
+  }
+  .refs { font-size: 13.5px; color: var(--muted); }
+  .refs li { margin: 10px 0; }
+  footer { margin-top: 40px; padding-top: 14px; border-top: 1px solid var(--border);
+           color: var(--muted); font-size: 13px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hero">
+<img src="./assets/logo_pd.png" alt="">
+<div>
+  <h1>Plot Digitizer</h1>
+  <p>User guide</p>
+</div>
+</header>
+
+<p>Plot Digitizer extracts numerical <em>(x, y)</em> data from images of plots. Load an image, calibrate the axes, extract a continuous trace or a set of markers, review the points, and export the data.</p>
+
+<div class="note"><strong>Your files stay on your computer.</strong> All image processing runs locally in your browser. Figures are never uploaded, and the application can run without an internet connection when launched locally.</div>
+
+<h2>Basic workflow</h2>
+<ol>
+<li><strong>Load an image.</strong></li>
+<li><strong>Calibrate the axes</strong> using known reference values.</li>
+<li><strong>Choose the curve settings</strong> and extract the points.</li>
+<li><strong>Review and edit</strong> the extracted points.</li>
+<li><strong>Export</strong> the data as text or an Excel workbook.</li>
+</ol>
+
+<h2>1. Image</h2>
+
+<p>Select <em>Load image…</em> to open a PNG, JPEG, BMP, GIF, or WebP file. TIFF images must first be converted to PNG or another supported format.</p>
+
+<p>On the first load, the status badge may show <em>starting…</em> for a few seconds while the Python runtime initializes. You can select an image immediately; processing begins when initialization is complete.</p>
+
+<p>If the plot has a solid rectangular frame, the application highlights it in green as a visual aid.</p>
+
+<h2>2. Calibrate axes</h2>
+
+<h3>Choose the scale</h3>
+
+<p>Select <em>Linear</em>, <em>Semi-log X</em>, <em>Semi-log Y</em>, or <em>Log-log</em> before calibrating. Reference values on logarithmic axes must be positive.</p>
+
+<h3>Use two reference points</h3>
+
+<p>Choose <strong>2</strong> reference points when two visible positions have known X and Y values. Click near each position and enter its coordinates. The points must differ in both X and Y, but need not lie at the plot corners. If the figure has neither a frame nor axis lines, place the points near the ends of the axes, since the plotting region is then estimated from their positions.</p>
+
+<h3>Use four reference points</h3>
+
+<p>Choose <strong>4</strong> reference points when the axes must be calibrated separately. Click two positions with known X values, followed by two with known Y values, each pair along its corresponding axis. The points are labeled <code>X1</code>, <code>X2</code>, <code>Y1</code>, and <code>Y2</code>.</p>
+
+<h3>Check the calibration</h3>
+
+<p>Reference points snap to nearby axes, tick marks, or gridlines when possible. After entering their values, a dashed calibration grid appears. Check that it aligns with the gridlines or ticks in the image.</p>
+
+<p>To adjust a reference point, click its pink <code>+</code> marker and use the arrow keys. Hold <kbd>Shift</kbd> to move it five pixels at a time. Double-click the marker to edit its value.</p>
+
+<p>The right side of the status bar displays the cursor position in data coordinates. Move the cursor over a labeled tick to check the calibration or read values directly from the plot.</p>
+
+<h2>3. Curve color</h2>
+
+<p>Color selection is optional. Select <em>Pick…</em> to choose from the detected colors, or select <em>Pick from image…</em> in that dialog to sample a color directly from the curve. If no color is selected, the application chooses one automatically during extraction.</p>
+
+<p>Increase <em>Tolerance</em> if parts of a faint or antialiased curve are missed. Reduce it if gridlines, text, or nearby curves are included.</p>
+
+<h2>4. Extract</h2>
+
+<h3>Type</h3>
+<ul>
+<li><strong>Line:</strong> follows a continuous or dashed trace and returns the requested number of points at uniform arc-length intervals.</li>
+<li><strong>Markers:</strong> detects individual marker centers. The requested number of points does not apply.</li>
+</ul>
+
+<p>The application estimates the curve type after calibration. Change it if necessary.</p>
+
+<h3>Mode</h3>
+<ul>
+<li><strong>Monovalued curve:</strong> for curves with one Y value per X. Points are ordered from left to right.</li>
+<li><strong>Closed loop:</strong> for closed curves such as hysteresis loops. By default, the sequence starts at the upper-right tip and proceeds counterclockwise. The first point is not repeated at the end.</li>
+<li><strong>Closed loop + initial curve:</strong> for a loop shown together with the initial path leading into it, such as an initial magnetization curve. The sequence begins at the free end of the initial curve, enters the loop, follows it, and ends at the joining tip.</li>
+<li><strong>Multivalued, non-closed:</strong> for open curves that double back. Points follow the reconstructed path, beginning at the end farthest from the upper-right corner.</li>
+</ul>
+
+<div class="note"><strong>Choose the mode before extraction.</strong> It determines how the path is reconstructed, how branches are handled, and how points are ordered.</div>
+
+<h3>Extract points</h3>
+
+<p>Select <em>Extract points</em>, then inspect the points overlaid on the image and check the status bar for any messages.</p>
+
+<p>The settings below are found under <em>Advanced options</em>, above the <em>Extract points</em> button. Most figures do not require them.</p>
+
+<h3>Method</h3>
+
+<p>In marker mode, <em>Template match</em> detects markers by their shape and can separate touching markers. It is the default and the only method that uses a marker example. <em>Centroid</em> requires no example but may merge touching markers. Try it if template matching misses markers or produces incorrect detections.</p>
+
+<h3>Dashed curves</h3>
+
+<p><em>Dash gap</em> controls how far the tracer may reach to reconnect dashes. Increase it if the curve remains disconnected, or reduce it if the tracer joins unrelated strokes. If a closed loop fails to close, try increasing this value and extracting again.</p>
+
+<h3>Merged branches</h3>
+
+<p><em>Split merged branches</em> estimates the separation of branches whose strokes merge near the tips of a loop. Leave it enabled for most loops, or disable it to retain the original centerline.</p>
+
+<h3>Covered crossings</h3>
+
+<p><em>Bridge covered crossings</em> reconnects parts of a curve obscured by another curve, an axis, or a label drawn over it. It has no effect when no such interruption is present.</p>
+
+<h3>Excluded regions</h3>
+
+<p>Select <em>Exclude region…</em> and drag a rectangle around a legend, annotation, panel label, or other area that should be ignored. Add more rectangles as needed. Select the button again, or press <kbd>Esc</kbd>, to finish. Extract again to apply the exclusions. <em>Clear exclusions</em> removes them all.</p>
+
+<h3>Marker example</h3>
+
+<p>Use <em>Marker example…</em> when markers are connected by a line or automatic detection fails. Draw a rectangle around a complete, unobstructed marker. A clean marker in the legend can also serve as the example.</p>
+
+<p>Click the rectangle to adjust it. Drag its center to move it or its handles to resize it. Arrow keys move it, <kbd>Ctrl</kbd> with an arrow key resizes it, and <kbd>Shift</kbd> increases the step to five pixels. Drawing an example automatically selects <em>Template match</em>. Select <em>Clear example</em> to remove it.</p>
+
+<h3>First point</h3>
+
+<p><em>First point</em> determines where the exported sequence begins. Choose the maximum or minimum X or Y, or the point nearest X = 0 or Y = 0. For closed curves, the sequence is rotated without changing its direction. For open curves, it may be reversed to place the selected endpoint first. <em>Auto</em> follows the convention of the selected mode.</p>
+
+<p><em>Max X, then max Y</em> is intended for curves that reach their maximum X more than once, such as Lissajous figures. A closed curve then starts at the rightmost tip of its highest lobe and proceeds counterclockwise around that lobe. An open curve begins at the endpoint with the largest X, or the higher endpoint if both reach the same maximum.</p>
+
+<h2>5. Edit points</h2>
+
+<p>Click a point or its table row to select it. Use the arrow keys to move through the sequence, holding <kbd>Shift</kbd> to advance ten points at a time.</p>
+
+<ul>
+<li>Drag a point to change its position.</li>
+<li>Hold <kbd>Ctrl</kbd> and press an arrow key to move it one pixel. Add <kbd>Shift</kbd> for five-pixel steps.</li>
+<li>Edit X or Y directly in the table.</li>
+<li>Change the <strong>#</strong> value to move a point to another position in the sequence.</li>
+<li>Select <em>Add point…</em> and click the curve. The point is inserted at the nearest segment.</li>
+<li>Press <kbd>Del</kbd> to remove the selected point.</li>
+<li>Select <em>Reverse order</em> to reverse the entire sequence.</li>
+</ul>
+
+<h2>6. Export</h2>
+
+<p>Enter the X and Y labels to use as axis titles and column headings, for example <code>H [A/m]</code> and <code>B [T]</code>.</p>
+
+<p><em>Significant figures</em> controls the displayed and exported precision. The underlying coordinates are not rounded, so this setting can be changed without losing information. Select <em>Full precision</em> to export all stored digits.</p>
+
+<ul>
+<li><strong>Text:</strong> choose the column separator and decimal mark.</li>
+<li><strong>Excel:</strong> creates an <code>.xlsx</code> workbook containing one worksheet, with the axis labels in the first row.</li>
+</ul>
+
+<p>The column separator and decimal mark must differ. Choose settings compatible with the application that will read the exported file.</p>
+
+<h2>Projects</h2>
+
+<p><em>Project ▸ Save As</em> saves the entire session, including the image, calibration, settings, exclusions, and extracted points, in a <code>.pdig.json</code> file. After the first save, <em>Save</em> updates the same file.</p>
+
+<p>The project name appears beside the application icon. An asterisk (<code>*</code>) indicates unsaved changes.</p>
+
+<p>Chrome and Edge provide their own file dialogs. When the application runs through <code>PlotDigitizer.exe</code> or <code>tools/serve.py</code>, Firefox and Safari use the launcher's file dialog. When the application is hosted on a website, these browsers may instead download a new file for each save or export.</p>
+
+<p>Legacy <code>.pdig</code> projects can still be opened. Saving them creates a new <code>.pdig.json</code> file.</p>
+
+<h2>Keyboard and mouse</h2>
+
+<table>
+<tr><th>Action</th><th>Control</th></tr>
+<tr><td>Pan the image</td><td>Drag the background</td></tr>
+<tr><td>Zoom</td><td>Mouse wheel</td></tr>
+<tr><td>Show the whole image</td><td><em>Fit view</em></td></tr>
+<tr><td>Select a point</td><td>Click the point or its table row</td></tr>
+<tr><td>Move through points</td><td><kbd>←</kbd> or <kbd>↑</kbd> back; <kbd>→</kbd> or <kbd>↓</kbd> forward; hold <kbd>Shift</kbd> for ten points</td></tr>
+<tr><td>Move a point precisely</td><td><kbd>Ctrl</kbd> + arrow key; hold <kbd>Shift</kbd> for five pixels</td></tr>
+<tr><td>Delete a point</td><td><kbd>Del</kbd></td></tr>
+<tr><td>Undo</td><td><kbd>Ctrl</kbd> + <kbd>Z</kbd></td></tr>
+<tr><td>Cancel an action</td><td><kbd>Esc</kbd></td></tr>
+<tr><td>Edit a reference value</td><td>Double-click its pink marker</td></tr>
+<tr><td>Move the zoom inset</td><td>Drag its background; hide it with <em>Zoom inset</em></td></tr>
+<tr><td>Resize a side panel</td><td>Drag its divider; double-click to reset</td></tr>
+</table>
+
+<h2>Limitations</h2>
+
+<ul>
+<li>Axes must be horizontal and vertical. Rotated or skewed scans are not supported.</li>
+<li>Only one curve color can be extracted at a time. Overlapping curves of the same color may be interpreted as a single shape.</li>
+<li>Gridlines, shaded regions, labels, and legends can interfere with extraction. Adjust the color tolerance or exclude the affected regions.</li>
+<li><em>Centroid</em> may merge touching markers. Overlapping markers, and markers at low resolution, may be missed by either method.</li>
+<li>Markers that merge into a continuous streak may not be individually recoverable. Missing points can be added manually.</li>
+<li>Branches separated by less than the image resolution cannot be reliably distinguished. <em>Split merged branches</em> can estimate their separation while the stroke width still contains sufficient information.</li>
+<li>Tips hidden by the plot frame or another graphic cannot be reconstructed reliably.</li>
+<li><em>Closed loop + initial curve</em> must be selected explicitly. In marker mode, the initial curve is not separated from the loop.</li>
+<li>Text, axes, or other graphics touching the curve and sharing its color may be included in the extracted path.</li>
+</ul>
+
+<h2>References</h2>
+
+<p>The following publications describe methods implemented in Plot Digitizer. Their source code is not included.</p>
+
+<ul class="refs">
+<li>T. Y. Zhang and C. Y. Suen, “A fast parallel algorithm for thinning digital patterns,” <em>Communications of the ACM</em> 27(3):236–239, 1984. <a href="https://doi.org/10.1145/357994.358023" rel="noopener" target="_blank">doi:10.1145/357994.358023</a><br>H. E. Lü and P. S. P. Wang, “A comment on ‘A fast parallel algorithm for thinning digital patterns’,” <em>Communications of the ACM</em> 29(3):239–242, 1986. <a href="https://doi.org/10.1145/5666.5670" rel="noopener" target="_blank">doi:10.1145/5666.5670</a></li>
+<li>R. O. Duda and P. E. Hart, “Use of the Hough transformation to detect lines and curves in pictures,” <em>Communications of the ACM</em> 15(1):11–15, 1972. <a href="https://doi.org/10.1145/361237.361242" rel="noopener" target="_blank">doi:10.1145/361237.361242</a></li>
+<li>J. P. Lewis, “Fast Template Matching,” <em>Vision Interface</em>, pp. 120–123, 1995. <a href="https://scribblethink.org/Work/nvisionInterface/nip.html" rel="noopener" target="_blank">Expanded version</a>.</li>
+<li>G. Noris, A. Hornung, R. W. Sumner, M. Simmons, and M. Gross, “Topology-driven vectorization of clean line drawings,” <em>ACM Transactions on Graphics</em> 32(1):4, 2013. <a href="https://doi.org/10.1145/2421636.2421640" rel="noopener" target="_blank">doi:10.1145/2421636.2421640</a></li>
+<li>Y. Kato and M. Yasuhara, “Recovery of drawing order from single-stroke handwriting images,” <em>IEEE Transactions on Pattern Analysis and Machine Intelligence</em> 22(9):938–949, 2000. <a href="https://doi.org/10.1109/34.877517" rel="noopener" target="_blank">doi:10.1109/34.877517</a><br>J. Edmonds and E. L. Johnson, “Matching, Euler tours and the Chinese postman,” <em>Mathematical Programming</em> 5(1):88–124, 1973. <a href="https://doi.org/10.1007/BF01580113" rel="noopener" target="_blank">doi:10.1007/BF01580113</a></li>
+<li>P. Parent and S. W. Zucker, “Trace inference, curvature consistency, and curve detection,” <em>IEEE Transactions on Pattern Analysis and Machine Intelligence</em> 11(8):823–839, 1989. <a href="https://doi.org/10.1109/34.31445" rel="noopener" target="_blank">doi:10.1109/34.31445</a></li>
+<li>T. K. Dey and P. Kumar, “A simple provable algorithm for curve reconstruction,” <em>Proceedings of the Tenth Annual ACM-SIAM Symposium on Discrete Algorithms</em>, pp. 893–894, 1999. <a href="https://doi.org/10.1145/314500.315073" rel="noopener" target="_blank">doi:10.1145/314500.315073</a></li>
+<li>John D'Errico, <em>interparc</em>, arc-length curve interpolation. <a href="https://www.mathworks.com/matlabcentral/fileexchange/34874-interparc" rel="noopener" target="_blank">MATLAB File Exchange 34874</a>.</li>
+</ul>
+
+<h2>Contact</h2>
+
+<p>Josefina María Silveyra · <a href="mailto:jsilveyra@fi.uba.ar">jsilveyra@fi.uba.ar</a><br>
+Juan Manuel Conde Garrido · <a href="mailto:jmcondegarrido@fi.uba.ar">jmcondegarrido@fi.uba.ar</a><br>
+University of Buenos Aires · CONICET, Argentina</p>
+
+<p>Bug reports and suggestions are welcome. Please include the figure, the selected settings, and a brief description of the expected result.</p>
+
+<footer>Plot Digitizer · © 2026 Josefina María Silveyra and Juan Manuel Conde Garrido · University of Buenos Aires · CONICET, Argentina · <a href="./LICENSE.txt" rel="noopener" target="_blank">License</a></footer>
+
+</div>
+</body>
+</html>

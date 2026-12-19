@@ -1,0 +1,327 @@
+/* Palette shared with the MATLAB edition, so the two read as one product. */
+:root {
+  --accent: #f15a29;
+  --accent-dark: #d2461a;
+  --canvas: #f4f2ef;
+  --card: #ffffff;
+  --ink: #262739;
+  --muted: #808080;
+  --border: #dad6d0;
+  --select: #1a59d9;
+  --danger: #d91a1a;
+  --radius: 8px;
+  --font: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+/* The `hidden` attribute must actually hide things.
+   Browsers implement it as a UA rule (`[hidden] { display: none }`), and ANY
+   author rule that sets `display` beats the whole UA origin regardless of
+   specificity, so `.modebar { display: flex }` silently made
+   `el.modeBar.hidden = true` a no-op, leaving the instruction box (and the
+   "load an image" hint, over a loaded image) on screen permanently. */
+[hidden] { display: none !important; }
+
+html, body {
+  height: 100%;
+  margin: 0;
+  font-family: var(--font);
+  font-size: 14px;
+  color: var(--ink);
+  background: var(--canvas);
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+}
+
+/* ------------------------------------------------------------- top bar */
+/* Top-aligned, because the menus sit UNDER the app icon: the icon anchors the
+   top-left corner and the menus read as belonging to the app rather than to the
+   project name next to them. */
+.topbar {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 8px 14px;
+  background: var(--card);
+  border-bottom: 1px solid var(--border);
+  flex: 0 0 auto;
+}
+.brand-mark { width: 40px; height: 40px; flex: 0 0 auto; display: block; }
+.brandblock { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
+.brand { display: flex; align-items: baseline; gap: 8px; font-weight: 600; }
+.brand-name { letter-spacing: 0.2px; }
+
+/* Current project: "Untitled" until it has been saved or opened, and a
+   trailing asterisk while there are unsaved changes. */
+.project-name { font-weight: 400; font-size: 12.5px; color: var(--muted); }
+.project-name.untitled { font-style: italic; }
+.project-name.dirty { color: var(--accent); font-weight: 600; }
+
+.spacer { flex: 1; }
+
+.menu { position: relative; }
+.menubar { display: flex; gap: 2px; }
+.menu-item { position: relative; }
+.menu-btn {
+  margin-left: -10px;   /* align the label under the icon, not its padding */
+  background: none; border: 1px solid transparent; border-radius: 6px;
+  padding: 5px 10px; font: inherit; color: inherit; cursor: pointer;
+}
+.menu-btn:hover { background: var(--canvas); border-color: var(--border); }
+.menu-drop {
+  position: absolute; top: 100%; left: 0; z-index: 40; min-width: 180px;
+  background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+  box-shadow: 0 8px 24px rgba(0,0,0,0.12); padding: 5px; margin-top: 4px;
+}
+.menu-drop button {
+  display: block; width: 100%; text-align: left; background: none; border: 0;
+  padding: 7px 10px; font: inherit; color: inherit; cursor: pointer; border-radius: 5px;
+}
+.menu-drop button:hover { background: var(--canvas); }
+.menu-drop hr { border: 0; border-top: 1px solid var(--border); margin: 5px 2px; }
+
+.runtime {
+  font-size: 12px; color: var(--muted);
+  border: 1px solid var(--border); border-radius: 999px; padding: 3px 10px;
+  white-space: nowrap;
+}
+.runtime.ready { color: #1c7a4f; border-color: #b8dfcb; background: #f0faf5; }
+.runtime.error { color: var(--danger); border-color: #f0bcbc; background: #fdf2f2; }
+
+/* -------------------------------------------------------------- layout */
+.layout {
+  flex: 1 1 auto;
+  display: grid;
+  /* Column widths are user-draggable; main.js writes these two variables and
+     persists them, so the split survives a reload. */
+  grid-template-columns:
+    var(--left-w, 264px) 6px minmax(220px, 1fr) 6px var(--right-w, 260px);
+  gap: 4px;
+  padding: 10px;
+  min-height: 0;
+}
+
+/* Drag handle between panes. Deliberately a thin hit target with a wider
+   invisible grab area, so it is easy to grab without stealing clicks from the
+   controls next to it. */
+.splitter {
+  position: relative;
+  cursor: col-resize;
+  background: transparent;
+  border-radius: 3px;
+}
+.splitter::before {
+  content: "";
+  position: absolute;
+  inset: 8px 2px;
+  background: var(--border);
+  border-radius: 2px;
+  transition: background 0.12s;
+}
+.splitter:hover::before,
+.splitter:focus-visible::before,
+.splitter.dragging::before { background: var(--accent); }
+.splitter:focus-visible { outline: none; }
+body.resizing { cursor: col-resize; user-select: none; }
+
+.panel { overflow-y: auto; display: flex; flex-direction: column; gap: 10px; min-height: 0; }
+.panel.right { min-width: 0; }
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 11px 12px;
+}
+.card.grow { display: flex; flex-direction: column; min-height: 0; height: 100%; }
+.card h2 {
+  font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em;
+  color: var(--muted); margin: 0 0 9px; font-weight: 600;
+}
+.count {
+  float: right; background: var(--canvas); border: 1px solid var(--border);
+  border-radius: 999px; padding: 0 7px; font-size: 11px; color: var(--ink);
+}
+
+.row { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.row > span:first-child { flex: 0 0 84px; color: var(--muted); font-size: 13px; }
+.row.split { gap: 6px; }
+.row.split .btn { flex: 1; }
+.row.check > span { flex: none; color: var(--ink); }
+.row input[type="number"], .row input[type="text"], .row select {
+  flex: 1; min-width: 0;
+  padding: 5px 7px; border: 1px solid var(--border); border-radius: 6px;
+  font: inherit; font-size: 13px; background: #fff; color: var(--ink);
+}
+.row input:focus, .row select:focus { outline: 2px solid rgba(241,90,41,0.35); outline-offset: 0; }
+
+/* A check row puts the box first, so its label is not the :first-child. */
+.row.disabled > span:first-child, .row.check.disabled > span { color: var(--border); }
+.row.disabled input, .row.disabled select {
+  color: var(--muted); background: var(--canvas); cursor: not-allowed;
+}
+
+/* The settings most figures never need, folded away behind one disclosure. */
+.advanced-options {
+  margin: 10px 0 12px; background: var(--card);
+  border: 1px solid var(--border); border-radius: 6px;
+}
+.advanced-options > summary {
+  cursor: pointer; padding: 8px 10px;
+  color: var(--muted); font-size: 13px; font-weight: 600; user-select: none;
+}
+.advanced-options[open] > summary { border-bottom: 1px solid var(--border); }
+.advanced-options-body { padding: 8px 10px 4px; }
+.advanced-options-body .row:last-child { margin-bottom: 4px; }
+
+.hint { margin: 6px 0 0; font-size: 12px; color: var(--muted); line-height: 1.4; }
+.error { color: var(--danger); font-size: 12.5px; margin: 8px 0 0; }
+
+.btn {
+  display: inline-block; width: 100%;
+  padding: 7px 10px; border: 1px solid var(--border); border-radius: 6px;
+  background: #fff; color: var(--ink); font: inherit; font-size: 13px; cursor: pointer;
+}
+.btn:hover:not(:disabled) { background: var(--canvas); }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 500; }
+.btn.primary:hover:not(:disabled) { background: var(--accent-dark); border-color: var(--accent-dark); }
+.btn.small { width: auto; padding: 5px 9px; font-size: 12.5px; }
+/* A latching button, held down while its canvas mode is armed. The inset
+   shadow is what reads as "pressed" rather than merely "selected", and that
+   distinction matters here: these stay down across several drags. */
+.btn.active, .btn.active:hover:not(:disabled) {
+  background: var(--accent); border-color: var(--accent-dark); color: #fff;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.3);
+}
+
+.swatch {
+  width: 26px; height: 22px; border-radius: 5px; border: 1px solid var(--border);
+  background: #000; display: inline-block; flex: 0 0 auto;
+}
+
+/* -------------------------------------------------------------- canvas */
+.stage { position: relative; display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.canvas-wrap {
+  position: relative; flex: 1 1 auto; min-height: 0;
+  background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+  overflow: hidden;
+}
+#canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+.empty {
+  position: absolute; inset: 0; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 4px; text-align: center;
+  color: var(--muted); padding: 24px; pointer-events: none;
+}
+.empty p { margin: 0; max-width: 380px; line-height: 1.5; }
+.empty .btn { pointer-events: auto; width: auto; margin-top: 10px; }
+
+.modebar {
+  position: absolute; left: 50%; transform: translateX(-50%); bottom: 14px;
+  display: flex; align-items: center; gap: 12px; z-index: 20;
+  background: var(--ink); color: #fff; border-radius: 999px;
+  padding: 7px 8px 7px 16px; font-size: 13px;
+  box-shadow: 0 6px 20px rgba(0,0,0,0.22);
+}
+.modebar .btn { background: rgba(255,255,255,0.14); border-color: transparent; color: #fff; }
+.modebar .btn:hover { background: rgba(255,255,255,0.26); }
+
+/* --------------------------------------------------------------- table */
+.table-wrap { flex: 1 1 auto; overflow-y: auto; min-height: 0; border-top: 1px solid var(--border); }
+table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+thead th {
+  position: sticky; top: 0; background: var(--card); z-index: 1;
+  text-align: left; font-weight: 600; color: var(--muted);
+  padding: 6px 6px; border-bottom: 1px solid var(--border); font-size: 11.5px;
+}
+tbody td { padding: 0; border-bottom: 1px solid #f0eeeb; }
+tbody td input {
+  width: 100%; border: 0; background: transparent; font: inherit; font-size: 12.5px;
+  padding: 4px 6px; color: var(--ink); font-variant-numeric: tabular-nums;
+}
+tbody td input:focus { outline: 2px solid rgba(241,90,41,0.4); background: #fff; }
+tbody tr.selected { background: rgba(26,89,217,0.10); }
+tbody tr.selected td input { color: var(--select); font-weight: 600; }
+tbody td.idx { width: 42px; color: var(--muted); }
+
+/* ----------------------------------------------------------- status bar */
+.statusbar {
+  flex: 0 0 auto; padding: 6px 14px; font-size: 12.5px; color: var(--muted);
+  background: var(--card); border-top: 1px solid var(--border);
+  white-space: nowrap; overflow: hidden;
+  display: flex; align-items: baseline; gap: 14px;
+}
+.statusbar > #status { flex: 1 1 auto; overflow: hidden; text-overflow: ellipsis; }
+.statusbar.busy { color: var(--accent); }
+.statusbar.error { color: var(--danger); }
+/* The live cursor reading. Tabular figures so the digits do not jitter as the
+   pointer moves, and its own color so a busy/error status bar does not recolor
+   a coordinate into a warning. */
+.cursor-readout {
+  flex: 0 0 auto; color: var(--muted); font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum"; min-width: 0;
+}
+
+/* -------------------------------------------------------------- dialogs */
+dialog {
+  border: 1px solid var(--border); border-radius: 10px; padding: 0;
+  background: var(--card); color: var(--ink); max-width: 420px;
+  box-shadow: 0 20px 50px rgba(0,0,0,0.22);
+}
+dialog::backdrop { background: rgba(20,20,26,0.35); }
+dialog form { padding: 16px 18px 14px; }
+dialog h3 { margin: 0 0 6px; font-size: 15px; }
+dialog menu {
+  display: flex; justify-content: flex-end; gap: 8px;
+  margin: 14px 0 0; padding: 0; list-style: none;
+}
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-top: 12px; }
+.grid2 label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--muted); }
+.grid2 input {
+  padding: 6px 8px; border: 1px solid var(--border); border-radius: 6px;
+  font: inherit; font-size: 13px; color: var(--ink);
+}
+
+.color-list { display: flex; flex-direction: column; gap: 5px; margin-top: 12px; }
+.color-item {
+  display: flex; align-items: center; gap: 10px; width: 100%;
+  padding: 7px 9px; border: 1px solid var(--border); border-radius: 7px;
+  background: #fff; font: inherit; font-size: 13px; cursor: pointer; text-align: left;
+}
+.color-item:hover { background: var(--canvas); }
+.color-item .chip { width: 26px; height: 20px; border-radius: 4px; border: 1px solid var(--border); flex: 0 0 auto; }
+.color-item .meta { color: var(--muted); font-size: 12px; margin-left: auto; font-variant-numeric: tabular-nums; }
+
+@media (max-width: 1180px) {
+  .layout { grid-template-columns: var(--left-w, 240px) 6px minmax(0, 1fr); }
+  .panel.right, #splitRight { display: none; }
+}
+
+/* ------------------------------------------------------------ about box */
+dialog.about { max-width: 560px; }
+dialog.about form { padding: 0; }
+.about-splash {
+  display: block; width: 100%; height: auto;
+  background: #fff; border-bottom: 1px solid var(--border);
+}
+.about-body { padding: 14px 18px 0; }
+.about-lead { margin: 0 0 12px; font-size: 13px; line-height: 1.5; }
+.about-facts {
+  display: grid; grid-template-columns: max-content 1fr;
+  gap: 4px 14px; margin: 0 0 12px; font-size: 12.5px;
+}
+.about-facts dt { color: var(--muted); }
+.about-facts dd { margin: 0; }
+.about-copy { margin: 0; font-size: 12px; color: var(--muted); }
+dialog.about menu { padding: 0 18px 14px; }
+
+.about-facts a { color: var(--accent-dark); }
+.about-facts a:hover { color: var(--accent); }
+.about-authors { display: flex; flex-direction: column; gap: 1px; }
+.about-authors .author { display: flex; flex-wrap: wrap; gap: 6px; align-items: baseline; }
+.about-authors .author a { font-size: 12px; }
+.about-authors .affil { color: var(--muted); margin-top: 3px; }

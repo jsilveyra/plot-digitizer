@@ -1,0 +1,38 @@
+{
+ "note": "Input for parity/matlab/initial_curve_dump.m and tests/test_initial_curve_parity.py. The figure is loop_initial.png, drawn by tests/synthetic_figure.py's synthetic_loop_with_initial.",
+ "calibration": {
+  "px": [
+   [
+    295.0,
+    480.0
+   ],
+   [
+    665.0,
+    200.00000000000006
+   ]
+  ],
+  "data": [
+   [
+    -6000.0,
+    -0.7
+   ],
+   [
+    6000.0,
+    0.7
+   ]
+  ],
+  "log_x": false,
+  "log_y": false
+ },
+ "opts": {
+  "target_color": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "tolerance": 0.25,
+  "number_points": 120,
+  "curve_mode": "closed_initial",
+  "first_point": "auto"
+ }
+}
